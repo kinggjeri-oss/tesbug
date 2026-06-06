@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Axata Crash Multi Panel</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #000000;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            width: 360px;
+            min-height: 640px;
+            padding: 20px;
+            box-sizing: border-box;
+            border: 1px solid #333;
+            margin: 20px;
+            position: relative;
+            background: #000;
+            overflow: hidden;
+        }
+        
+        .login-screen {
+            text-align: center;
+        }
+        .profile-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #555;
+            margin-top: 40px;
+        }
+        .welcome-text {
+            color: #d112eb;
+            font-size: 24px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        .input-box {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: #111;
+            border: 1.5px solid #d112eb;
+            border-radius: 20px;
+            color: #fff;
+            box-sizing: border-box;
+        }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #d112eb;
+            border: none;
+            border-radius: 20px;
+            color: #fff;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .loading-fullscreen-box {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: #000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            box-sizing: border-box;
+            padding: 40px 20px;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 5px 0;
+            border-bottom: 1px solid #111;
+        }
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 11px;
+            color: #ccc;
+        }
+        .member-lvl {
+            text-align: right;
+        }
+        .profile-mini-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #444;
+            border: 1.5px solid #ff3333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .banner-container {
+            width: 100%;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .banner-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+        .banner-text {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .grid-menu {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .card-menu {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 15px;
+            cursor: pointer;
+        }
+        .card-menu:hover { border-color: #ff3366; }
+        .list-row {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 12px;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-decoration: none;
+            color: #fff;
+            cursor: pointer;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .stat-box {
+            background: #111;
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid #222;
+        }
+        .section-header {
+            font-size: 11px;
+            color: #ff3366;
+            text-transform: uppercase;
+            margin: 15px 0 8px 0;
+            letter-spacing: 1px;
+        }
+
+        .member-info-bar {
+            background-color: #110d0d;
+            border: 1px solid #221515;
+            border-radius: 18px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .purple-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #b39ddb;
+            border: 2px solid #5d4037;
+        }
+        .member-details-text {
+            flex: 1;
+        }
+        .member-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .member-badges {
+            display: flex;
+            gap: 6px;
+        }
+        .badge-member {
+            background: #d32f2f;
+            color: white;
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: bold;
+        }
+        .badge-exp {
+            background: #2e7d32;
+            color: #a5d6a7;
+            font-size: 9px;
+            padding: 3px 8px;
+            border-radius: 6px;
+        }
+
+        .section-label-red {
+            color: #ef5350;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin: 15px 0 8px 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+        }
+        .input-target-container {
+            background-color: #110d0d;
+            border: 1px solid #2d1818;
+            border-radius: 12px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+        .input-target-container .phone-icon {
+            color: #e53935;
+            font-size: 16px;
+        }
+        .input-target-field {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            font-size: 14px;
+            flex: 1;
+        }
+        .input-target-field::placeholder {
+            color: #555;
+        }
+        .clear-btn {
+            color: #555;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .sender-type-panel {
+            background-color: #110d0d;
+            border: 1px solid #2d1818;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .sender-type-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .sender-header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .sender-header-left .icon {
+            background: #212121;
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sender-refresh {
+            background: #212121;
+            color: #888;
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .sender-cards-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .sender-card {
+            background: #161010;
+            border: 1px solid #261717;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .sender-card.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .sender-card.active {
+            border-color: #e53935;
+        }
+        .sender-card .card-icon {
+            font-size: 18px;
+            margin-bottom: 8px;
+            display: block;
+            color: #555;
+        }
+        .sender-card.active .card-icon {
+            color: #e53935;
+        }
+        .sender-card .card-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 4px;
+            color: #888;
+        }
+        .sender-card.active .card-title {
+            color: #e53935;
+        }
+        .sender-card .card-desc {
+            font-size: 9px;
+            color: #555;
+        }
+        .sender-card.active .card-desc {
+            color: #888;
+        }
+        .sender-card .card-indicator {
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 2px;
+            background: transparent;
+        }
+        .sender-card.active .card-indicator {
+            background: #e53935;
+        }
+        .sender-status-footer {
+            border-top: 1px solid #1e1313;
+            padding-top: 10px;
+            font-size: 11px;
+        }
+        .sender-status-footer .status-title {
+            color: #e53935;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .sender-status-footer .status-bullet {
+            color: #888;
+            margin-left: 10px;
+            margin-top: 2px;
+        }
+
+        /* Horisontal Carousel */
+        .bug-actions-carousel {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+        }
+        .bug-actions-carousel::-webkit-scrollbar {
+            display: none;
+        }
+        .action-chip {
+            white-space: nowrap;
+            background: #161010;
+            border: 1.5px solid #2d1818;
+            color: #888;
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .action-chip.active {
+            border-color: #00bcd4;
+            color: #00bcd4;
+            box-shadow: inset 0 0 5px rgba(0, 188, 212, 0.2);
+        }
+        .btn-send-bug-now {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(180deg, #d32f2f, #7f0000);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .tools-box {
+            background: #111;
+            border: 1px solid #222;
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .input-tools {
+            width: 100%;
+            padding: 12px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            color: #fff;
+            margin-bottom: 10px;
+            box-sizing: border-box;
+        }
+        .btn-tools {
+            width: 100%;
+            padding: 10px;
+            background: #ff3366;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .game-item {
+            background: #1a1a1a;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-play {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .sidebar-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 998;
+            display: none;
+        }
+        .sidebar-menu {
+            position: absolute;
+            top: 0; left: -260px; bottom: 0;
+            width: 250px;
+            background: #09111e;
+            border-right: 1px solid #1a2638;
+            z-index: 999;
+            transition: left 0.3s cubic-bezier(0.1, 0.9, 0.2, 1);
+            box-sizing: border-box;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .sidebar-menu.active {
+            left: 0;
+        }
+        .sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #b0c4de;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 10px 0;
+            transition: background 0.2s;
+        }
+        .sidebar-item:hover {
+            color: #ffffff;
+        }
+        .sidebar-item .icon {
+            font-size: 18px;
+            color: #00bcd4;
+            display: inline-block;
+            width: 24px;
+            text-align: center;
+        }
+        .sidebar-item.red-accent {
+            color: #ff4a4a;
+        }
+        .sidebar-item.red-accent .icon {
+            color: #ff4a4a;
+        }
+        .sidebar-divider {
+            border-top: 1px solid #142035;
+            margin: 10px 0;
+        }
+
+        /* Custom Popup Modal */
+        .custom-popup-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .custom-popup-box {
+            background: #111;
+            border: 1px solid #ff3366;
+            border-radius: 15px;
+            padding: 20px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(255, 51, 102, 0.3);
+        }
+
+        .bottom-nav {
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 65px; background: #080808;
+            border-top: 1px solid #222;
+            display: flex; justify-content: space-around; align-items: center;
+            box-sizing: border-box;
+            padding-top: 5px;
+        }
+        .nav-item {
+            text-align: center; color: #555; font-size: 11px; cursor: pointer;
+            flex: 1; display: flex; flex-direction: column; align-items: center;
+        }
+        .nav-item.active { color: #fff; font-weight: bold; }
+        .nav-icon { font-size: 20px; margin-bottom: 2px; }
+
+        video { width: 100%; display: block; border-radius: 10px; }
+        .sound-btn {
+            background: rgba(0, 0, 0, 0.6); border: 1px solid #fff; color: #fff;
+            padding: 5px 10px; font-size: 12px; border-radius: 5px; margin-top: 5px; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SCREEN 1: LOGIN -->
+    <div class="container login-screen" id="loginScreen">
+        <img src="Foto.jpg" alt="Deskripsi gambar" class="profile-img">
+        <div class="welcome-text">Welcome Back</div>
+        <p style="color: #888; font-size: 12px;">Login to continue</p>
+        
+        <input type="text" id="usn" class="input-box" placeholder="Username">
+        <input type="password" id="pw" class="input-box" placeholder="Password">
+        
+        <button class="btn-login" onclick="checkLogin()">LOGIN</button>
+        <p style="color: #00acee; font-size: 12px; margin-top: 20px;">Buy Account</p>
+    </div>
+
+    <!-- BOX ANIMASI LOGIN BERHASIL (FULL LAYAR DENGAN LOADING BARU) -->
+    <div id="animasiBox" class="loading-fullscreen-box" style="display:none;">
+        <div style="text-align:center; width: 100%;">
+            <h2 style="color: #d112eb; margin: 0; font-size: 22px; letter-spacing: 1.5px; font-weight: bold;">LOGIN BERHASIL!</h2>
+            <p style="color: #666; font-size: 11px; margin-top: 6px;">Mempersiapkan server premium...</p>
+        </div>
+
+        <!-- Video Sasuke di Tengah Layar -->
+        <div style="width: 100%; display: flex; justify-content: center; align-items: center; flex: 1;">
+            <video id="vidSasuke" src="sasuke.mp4" loop playsinline onclick="togglePlay(this)" style="max-height: 260px; max-width: 100%; border: 1.5px solid #d112eb; border-radius: 12px; box-shadow: 0 0 20px rgba(209,18,235,0.4);"></video>
+        </div>
+
+        <!-- Bagian Bawah: Garis loading biru & Tombol Suara/Bypass -->
+        <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px; margin-bottom: 10px;">
+            <p style="color: #aaa; font-size: 10px; margin: 0;">Klik video di atas untuk Pause/Play</p>
+            
+            <div style="width: 85%; height: 6px; background-color: #111; border: 1px solid #222; border-radius: 10px; overflow: hidden; position: relative;">
+                <div id="blueProgressLine" style="height: 100%; width: 0%; background-color: #00bcd4; box-shadow: 0 0 10px #00bcd4; border-radius: 10px; transition: width 0.05s linear;"></div>
+            </div>
+
+            <!-- Panel Tombol Mute & Status Lanjut -->
+            <div style="display: flex; gap: 10px; justify-content: center; width: 100%;">
+                <button class="sound-btn" onclick="toggleMute('vidSasuke', this)" style="margin: 0; padding: 8px 14px;">🔊 Unmute Suara</button>
+                <button id="btnProceedDirect" onclick="showHome()" style="background: #6a0dad; color: white; border: none; padding: 8px 14px; border-radius: 5px; font-weight: bold; cursor: pointer; opacity: 0.5; pointer-events: none; transition: opacity 0.3s;">Loading...</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCREEN 2: DASHBOARD UTAMA (HOME) -->
+    <div class="container" id="homeScreen" style="display:none; padding-bottom: 75px;">
+        <div class="app-header">
+            <div class="header-left">
+                <!-- Klik garis tiga untuk membuka menu samping overlay -->
+                <span style="cursor:pointer;" onclick="openSidebar()">☰</span>
+                <span style="font-weight: bold; letter-spacing: 1px;">🔑 0</span>
+            </div>
+            <div class="header-right">
+                <div class="member-lvl">
+                    <div style="font-weight: bold; color: #fff;">member</div>
+                    <div style="color: #666; font-size: 9px;">#771408 Lvl. 10</div>
+                </div>
+                <div class="profile-mini-icon">👤</div>
+            </div>
+        </div>
+
+        <!-- Banner Atas: Ganti naruto.jpg dengan video das1.mp4 -->
+        <div class="banner-container">
+            <video id="vidDas" src="das1.mp4" controls loop></video>
+            <div class="banner-text">
+                <span style="background:#ff3366; padding: 3px 8px; border-radius: 10px; font-size:10px;">Welcome</span>
+                <div style="font-weight:bold; font-size:18px; margin-top:5px;">AxataCrash</div>
+                <div style="font-size:12px; color:#aaa;">Buy Acces Chat @BlrezaXaxata</div>
+            </div>
+        </div>
+
+        <!-- Menu Grid -->
+        <div class="grid-menu">
+            <div class="card-menu" onclick="switchTab('target')">
+                <div style="color:#4caf50; font-size:20px; margin-bottom:5px;">⚙️</div>
+                <div style="font-weight:bold; font-size:14px;">Attack</div>
+                <div style="font-size:11px; color:#666;">Panel Serangan</div>
+            </div>
+            <div class="card-menu" onclick="showPopup('Info Akun', 'Status Akun: Premium Owner\nExpired: 8383 Hari Lagi')">
+                <div style="color:#e91e63; font-size:20px; margin-bottom:5px;">👤</div>
+                <div style="font-weight:bold; font-size:14px;">Secure</div>
+                <div style="font-size:11px; color:#666;">Info akun</div>
+            </div>
+        </div>
+
+        <!-- Tombol Channel Telegram Link Khusus -->
+        <a href="https://t.me/riskisukayaping" target="_blank" class="list-row">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="color:#ffcc00; font-size:18px;">🚀</span>
+                <div>
+                    <div style="font-weight:bold; font-size:13px;">Telegram Channel</div>
+                    <div style="font-size:10px; color:#555;">klik untuk info terbaru</div>
+                </div>
+            </div>
+            <span style="color:#333;">❯</span>
+        </a>
+
+        <div class="list-row" onclick="showPopup('Anime Play', 'Fitur pemutar anime sedang dipersiapkan!')">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="color:#4caf50; font-size:18px;">▶</span>
+                <div style="font-weight:bold; font-size:13px;">Anime Play</div>
+            </div>
+        </div>
+
+        <!-- Total Online Stats -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div style="font-size:11px; color:#555;">user online</div>
+                <div style="font-size:16px; font-weight:bold; color:#4caf50;">47</div>
+            </div>
+            <div class="stat-box">
+                <div style="font-size:11px; color:#555;">sender aktif</div>
+                <div style="font-size:16px; font-weight:bold; color:#e91e63;">1</div>
+            </div>
+        </div>
+
+        <div class="section-header">Account Statistics</div>
+        <div class="list-row">
+            <div style="font-size:13px; color:#aaa;">Username</div>
+            <div style="font-weight:bold; color:#ff3366;">PUTRA</div>
+        </div>
+
+        <!-- Nav Navigasi Bawah -->
+        <div class="bottom-nav">
+            <div class="nav-item active" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+            <div class="nav-item" onclick="switchTab('target')"><span class="nav-icon">💬</span>Bug</div>
+            <div class="nav-item" onclick="showPopup('Info', 'Informasi Sistem Premium Active')"><span class="nav-icon">ℹ️</span>Info</div>
+            <div class="nav-item" onclick="switchTab('tools')"><span class="nav-icon">🛠️</span>Tools</div>
+            <div class="nav-item" onclick="showPopup('Anime Play', 'Streaming anime anime player')"><span class="nav-icon">📺</span>Anime</div>
+        </div>
+    </div>
+
+    <!-- SCREEN 3: PANEL TARGET & BUG (WHATSAPP/BUG) -->
+    <div class="container" id="targetScreen" style="display:none; padding-bottom: 75px;">
+        <div class="app-header">
+            <div class="header-left">
+                <span style="cursor:pointer;" onclick="openSidebar()">☰</span>
+                <span style="font-weight: bold; letter-spacing: 1px;">🔑 0</span>
+            </div>
+            <div class="header-right">
+                <div class="member-lvl">
+                    <div style="font-weight: bold; color: #fff;">member</div>
+                    <div style="color: #666; font-size: 9px;">#771408 Lvl. 10</div>
+                </div>
+                <div class="profile-mini-icon">👤</div>
+            </div>
+        </div>
+
+        <!-- Profil Member Card -->
+        <div class="member-info-bar">
+            <div class="purple-avatar"></div>
+            <div class="member-details-text">
+                <div class="member-title">member</div>
+                <div class="member-badges">
+                    <span class="badge-member">Role: MEMBER</span>
+                    <span class="badge-exp">Exp: 2026-07-05</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Banner Video: Ganti bau.mp4 dengan video 4mobil.mp4 -->
+        <div class="video-container" style="margin-bottom: 15px;">
+            <video id="vidBau" src="4mobil.mp4" controls loop></video>
+        </div>
+
+        <!-- Target Number Inputs -->
+        <div class="section-label-red">
+            <span>📱</span> TARGET NUMBER
+        </div>
+        <div class="input-target-container">
+            <span class="phone-icon">📞</span>
+            <input type="text" id="targetPhoneField" class="input-target-field" placeholder="628xxxxxxxxx">
+            <span class="clear-btn" onclick="clearTargetPhone()">✕</span>
+        </div>
+
+        <!-- Pilih Bug Section -->
+        <div class="section-label-red">
+            <span>⚙️</span> PILIH BUG
+        </div>
+
+        <!-- Sender Type Selection Wrapper -->
+        <div class="sender-type-panel">
+            <div class="sender-type-header">
+                <div class="sender-header-left">
+                    <span class="icon">💻</span>
+                    <div>
+                        <div style="font-weight: bold; font-size: 11px;">Sender Type</div>
+                        <div style="font-size: 9px; color: #666;">Pilih sumber nomor pengirim</div>
+                    </div>
+                </div>
+                <div class="sender-refresh" onclick="showPopup('Sistem', 'Daftar sender telah diperbarui')">🔄</div>
+            </div>
+
+            <div class="sender-cards-grid">
+                <!-- Global Card (Disabled) -->
+                <div class="sender-card disabled" onclick="showPopup('Akses Terbatas', 'Fitur Global hanya untuk status Partner keatas')">
+                    <span class="card-icon">🌐</span>
+                    <div class="card-title">Global (0)</div>
+                    <div class="card-desc">Khusus role Partner ke atas</div>
+                </div>
+                <!-- Private Card (Active) -->
+                <div class="sender-card active">
+                    <span class="card-icon">👤</span>
+                    <div class="card-title">Private</div>
+                    <div class="card-desc">Session pribadi</div>
+                    <div class="card-indicator"></div>
+                </div>
+            </div>
+
+            <div class="sender-status-footer">
+                <div class="status-title">🔴 Private sender aktif</div>
+                <div class="status-bullet">• Menggunakan session pribadi</div>
+                <div class="status-bullet">• Lebih stabil, limit tergantung akun</div>
+            </div>
+        </div>
+
+        <!-- Horizontal scroll action selection list -->
+        <div class="bug-actions-carousel">
+            <div id="chip-crash" class="action-chip active" onclick="selectActionChip('crash')">❄️ CRASH CHAT</div>
+            <div id="chip-freeze" class="action-chip" onclick="selectActionChip('freeze')">❄️ FREEZE CHAT</div>
+            <div id="chip-force" class="action-chip" onclick="selectActionChip('force')">❄️ FORCE EXIT</div>
+        </div>
+
+        <!-- Send Bug Trigger Button -->
+        <button class="btn-send-bug-now" onclick="triggerSendBug()">
+            ➤ SEND BUG NOMOR
+        </button>
+
+        <!-- Nav Navigasi Bawah -->
+        <div class="bottom-nav">
+            <div class="nav-item" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+            <div class="nav-item active" onclick="switchTab('target')"><span class="nav-icon">💬</span>Bug</div>
+            <div class="nav-item" onclick="showPopup('Info', 'Informasi Sistem Premium Active')"><span class="nav-icon">ℹ️</span>Info</div>
+            <div class="nav-item" onclick="switchTab('tools')"><span class="nav-icon">🛠️</span>Tools</div>
+            <div class="nav-item" onclick="showPopup('Anime Play', 'Streaming anime anime player')"><span class="nav-icon">📺</span>Anime</div>
+        </div>
+    </div>
+
+    <!-- SCREEN 4: PANEL TOOLS -->
+    <div class="container" id="toolsScreen" style="display:none; padding-bottom: 75px;">
+        <div class="app-header">
+            <div class="header-left">
+                <span style="cursor:pointer;" onclick="openSidebar()">☰</span>
+                <span style="font-weight: bold; letter-spacing: 1px;">🔑 0</span>
+            </div>
+            <div class="header-right">
+                <div class="member-lvl">
+                    <div style="font-weight: bold; color: #fff;">member</div>
+                    <div style="color: #666; font-size: 9px;">#771408 Lvl. 10</div>
+                </div>
+                <div class="profile-mini-icon">👤</div>
+            </div>
+        </div>
+
+        <!-- Fitur 1: Download Video No Watermark -->
+        <div class="section-header">Download Video No Watermark</div>
+        <div class="tools-box">
+            <p style="font-size: 12px; color: #aaa; margin-top: 0;">Masukkan link video (TikTok/IG/YT):</p>
+            <input type="text" class="input-tools" placeholder="https://tiktok.com/video/...">
+            <button class="btn-tools" onclick="showPopup('Downloader', 'Proses mengunduh video tanpa watermark sedang berjalan...')">Download Sekarang</button>
+        </div>
+
+        <!-- Fitur 2: Game Game Mini -->
+        <div class="section-header">Game Game Mini</div>
+        <div class="tools-box" style="padding: 10px;">
+            <div class="game-item">
+                <span style="font-size: 13px;">🎯 Tebak Angka Jitu</span>
+                <button class="btn-play" onclick="showPopup('Mini Game', 'Membuka Game Tebak Angka... Selamat Bermain!')">Main</button>
+            </div>
+            <div class="game-item">
+                <span style="font-size: 13px;">🐍 Classic Snake Retro</span>
+                <button class="btn-play" onclick="showPopup('Mini Game', 'Membuka Game Snake... Selamat Bermain!')">Main</button>
+            </div>
+            <div class="game-item">
+                <span style="font-size: 13px;">❌ Tic Tac Toe (SOS)</span>
+                <button class="btn-play" onclick="showPopup('Mini Game', 'Membuka Game Tic Tac Toe... Selamat Bermain!')">Main</button>
+            </div>
+        </div>
+
+        <!-- Nav Navigasi Bawah -->
+        <div class="bottom-nav">
+            <div class="nav-item" onclick="switchTab('home')"><span class="nav-icon">🏠</span>Home</div>
+            <div class="nav-item" onclick="switchTab('target')"><span class="nav-icon">💬</span>Bug</div>
+            <div class="nav-item" onclick="showPopup('Info', 'Informasi Sistem Premium Active')"><span class="nav-icon">ℹ️</span>Info</div>
+            <div class="nav-item active" onclick="switchTab('tools')"><span class="nav-icon">🛠️</span>Tools</div>
+            <div class="nav-item" onclick="showPopup('Anime Play', 'Streaming anime anime player')"><span class="nav-icon">📺</span>Anime</div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR DRAWER OVERLAY & MENU -->
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+    <div class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-item" onclick="closeSidebar(); showPopup('Profile', 'Nama Akun: PUTRA\nStatus: Active')">
+            <span class="icon">👤</span> Profile
+        </div>
+        <div class="sidebar-item" onclick="closeSidebar(); showPopup('Ganti Password', 'Fitur ganti password hanya tersedia untuk akun Owner Premium!')">
+            <span class="icon">🔒</span> Ganti Password
+        </div>
+        <div class="sidebar-item" onclick="closeSidebar(); showPopup('NIK Check', 'Masukkan NIK target untuk memulai pengecekan data...')">
+            <span class="icon">🪪</span> NIK Check
+        </div>
+        <div class="sidebar-item" onclick="closeSidebar(); switchTab('target')">
+            <span class="icon">🪲</span> Bug Sender
+        </div>
+        <div class="sidebar-item" onclick="closeSidebar(); showPopup('Music Player', 'Memutar daftar lagu premium di latar belakang...')">
+            <span class="icon">🎵</span> Music Player
+        </div>
+        <!-- Menu beraksen merah -->
+        <div class="sidebar-item red-accent" onclick="closeSidebar(); showPopup('Nonton Anime', 'Membuka halaman streaming anime terbaru stream...')">
+            <span class="icon">▶</span> Nonton Anime
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <!-- Menu logout -->
+        <div class="sidebar-item red-accent" onclick="triggerLogout()">
+            <span class="icon">🚪</span> Logout
+        </div>
+    </div>
+
+    <!-- CUSTOM POPUP MODAL -->
+    <div class="custom-popup-overlay" id="customPopup">
+        <div class="custom-popup-box">
+            <h3 id="popupTitle" style="color: #ff3366; margin-top: 0;">Notifikasi</h3>
+            <p id="popupBody" style="font-size: 14px; color: #ddd; margin-bottom: 20px; white-space: pre-wrap;"></p>
+            <button onclick="closePopup()" style="background: #ff3366; color: white; border: none; padding: 10px 25px; border-radius: 8px; font-weight: bold; cursor: pointer;">OK</button>
+        </div>
+    </div>
+
+    <script>
+        function checkLogin() {
+            let u = document.getElementById('usn').value;
+            let p = document.getElementById('pw').value;
+            
+            if(u === "12" && p === "12") {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('animasiBox').style.display = 'flex'; // Flex for layout
+                
+                let vSasuke = document.getElementById('vidSasuke');
+                vSasuke.muted = true;
+                vSasuke.play();
+
+                // Reset Loading Line
+                let progressBar = document.getElementById('blueProgressLine');
+                let proceedBtn = document.getElementById('btnProceedDirect');
+                progressBar.style.width = '0%';
+                proceedBtn.style.opacity = '0.5';
+                proceedBtn.style.pointerEvents = 'none';
+                proceedBtn.innerText = 'Loading...';
+
+                // Jalankan animasi Loading Bar Biru
+                let progressValue = 0;
+                let loadingInterval = setInterval(() => {
+                    progressValue += 2;
+                    progressBar.style.width = progressValue + '%';
+
+                    if (progressValue >= 100) {
+                        clearInterval(loadingInterval);
+                        proceedBtn.style.opacity = '1';
+                        proceedBtn.style.pointerEvents = 'auto';
+                        proceedBtn.innerText = 'Lanjut';
+                        
+                        // Otomatis arahkan ke menu utama setelah 0.4 detik (seamless flow)
+                        setTimeout(() => {
+                            showHome();
+                        }, 400);
+                    }
+                }, 60); // 60ms * 50 steps = 3000ms (3 Detik loading bar)
+                
+            } else {
+                showPopup("Akses Ditolak", "Username atau Password yang Anda masukkan Salah!");
+            }
+        }
+
+        // Beralih dari Video Sasuke ke Dashboard Home
+        function showHome() {
+            document.getElementById('vidSasuke').pause();
+            document.getElementById('animasiBox').style.display = 'none';
+            document.getElementById('homeScreen').style.display = 'block';
+        }
+
+        // Berpindah Antar Halaman Menu Bawah
+        function switchTab(tab) {
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('targetScreen').style.display = 'none';
+            document.getElementById('toolsScreen').style.display = 'none';
+
+            // Reset menu navigasi bawah
+            document.querySelectorAll('.bottom-nav').forEach(nav => {
+                nav.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+            });
+
+            if(tab === 'home') {
+                document.getElementById('homeScreen').style.display = 'block';
+                document.querySelectorAll('.bottom-nav').forEach(nav => {
+                    nav.querySelectorAll('.nav-item')[0].classList.add('active');
+                });
+            } else if(tab === 'target') {
+                document.getElementById('targetScreen').style.display = 'block';
+                document.querySelectorAll('.bottom-nav').forEach(nav => {
+                    nav.querySelectorAll('.nav-item')[1].classList.add('active');
+                });
+            } else if(tab === 'tools') {
+                document.getElementById('toolsScreen').style.display = 'block';
+                document.querySelectorAll('.bottom-nav').forEach(nav => {
+                    nav.querySelectorAll('.nav-item')[3].classList.add('active');
+                });
+            }
+        }
+
+        // Pengendali Klik Pause/Play
+        function togglePlay(video) {
+            if (video.paused) { video.play(); } else { video.pause(); }
+        }
+
+        // Pengendali Hidup/Mati Suara
+        function toggleMute(idVideo, button) {
+            let video = document.getElementById(idVideo);
+            if (video.muted) {
+                video.muted = false;
+                button.innerHTML = "🔊 Mute Suara";
+            } else {
+                video.muted = true;
+                button.innerHTML = "🔇 Unmute Suara";
+            }
+        }
+
+        // Fungsi Sidebar Drawer
+        function openSidebar() {
+            document.getElementById('sidebarOverlay').style.display = 'block';
+            document.getElementById('sidebarMenu').classList.add('active');
+        }
+
+        function closeSidebar() {
+            document.getElementById('sidebarOverlay').style.display = 'none';
+            document.getElementById('sidebarMenu').classList.remove('active');
+        }
+
+        // Fungsi Memunculkan Custom Popup Modal
+        function showPopup(title, msg) {
+            document.getElementById('popupTitle').innerText = title;
+            document.getElementById('popupBody').innerText = msg;
+            document.getElementById('customPopup').style.display = 'flex';
+        }
+
+        function closePopup() {
+            document.getElementById('customPopup').style.display = 'none';
+        }
+
+        function clearTargetPhone() {
+            document.getElementById('targetPhoneField').value = '';
+        }
+
+        function selectActionChip(type) {
+            document.querySelectorAll('.action-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            document.getElementById('chip-' + type).classList.add('active');
+        }
+
+        function triggerSendBug() {
+            let targetNo = document.getElementById('targetPhoneField').value;
+            if(!targetNo || targetNo.trim() === '') {
+                showPopup("Peringatan", "Silakan masukkan nomor target terlebih dahulu!");
+                return;
+            }
+            showPopup("Status Pengiriman", "Mencoba mengirim paket bug crash ke " + targetNo + "\nSistem berjalan di latar belakang!");
+        }
+
+        // Fungsi Logout
+        function triggerLogout() {
+            closeSidebar();
+            
+            document.getElementById('vidSasuke').pause();
+            document.getElementById('vidBau').pause();
+            let vDas = document.getElementById('vidDas');
+            if (vDas) vDas.pause();
+
+            // Reset Input Login
+            document.getElementById('usn').value = "";
+            document.getElementById('pw').value = "";
+
+            // Kembali ke halaman 1
+            document.getElementById('homeScreen').style.display = 'none';
+            document.getElementById('targetScreen').style.display = 'none';
+            document.getElementById('toolsScreen').style.display = 'none';
+            document.getElementById('animasiBox').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'block';
+            
+            showPopup("Sistem", "Anda telah berhasil Logout.");
+        }
+    </script>
+
+</body>
+</html>
